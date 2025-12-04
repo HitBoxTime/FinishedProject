@@ -1,0 +1,725 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Arial', sans-serif;
+    background-color: white;
+    color: #333;
+    line-height: 1.6;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 30px;
+    color: #2c3e50;
+    font-size: 2.5em;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+}
+
+h2 {
+    margin-bottom: 15px;
+    color: #34495e;
+    font-size: 1.5em;
+}
+
+h3 {
+    margin-bottom: 10px;
+    color: #7f8c8d;
+    font-size: 1.2em;
+}
+
+.game-phase {
+    margin-top: 20px;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.setup-container {
+    display: flex;
+    gap: 40px;
+    align-items: flex-start;
+    justify-content: center;
+}
+
+.player-area {
+    flex: 1;
+    max-width: 500px;
+}
+
+.controls {
+    width: 300px;
+    min-width: 300px;
+}
+
+.battle-grid {
+    display: grid;
+    grid-template-columns: repeat(10, 40px);
+    grid-template-rows: repeat(10, 40px);
+    gap: 1px;
+    border: 2px solid #2c3e50;
+    background-color: #ecf0f1;
+    padding: 2px;
+    margin: 0 auto;
+}
+
+.cell {
+    width: 40px;
+    height: 40px;
+    background-color: white;
+    border: 1px solid #bdc3c7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    user-select: none;
+    transition: all 0.2s ease;
+    position: relative;
+}
+
+.cell.ship {
+    background-color: #3498db;
+    border: 1px solid #2980b9;
+}
+
+.cell.ship.hit {
+    background-color: #e74c3c;
+    border: 1px solid #c0392b;
+}
+
+.cell.ship.sunk {
+    background-color: #2c3e50;
+    border: 1px solid #34495e;
+}
+
+.cell.miss::after {
+    content: "•";
+    color: #2980b9;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.cell.hit::after {
+    content: "✕";
+    color: #e74c3c;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.cell.sunk::after {
+    content: "✕";
+    color: #e74c3c;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.cell.surrounding {
+    background-color: #f8f9fa !important;
+    border-color: #dee2e6 !important;
+    cursor: not-allowed !important;
+}
+
+.cell.surrounding.miss::after {
+    content: "○";
+    color: #6c757d;
+    font-size: 16px;
+    font-weight: normal;
+}
+
+.cell.surrounding::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 8px;
+    height: 8px;
+    background-color: #6c757d;
+    border-radius: 50%;
+    opacity: 0.6;
+}
+
+.cell.preview {
+    background-color: #aed6f1 !important;
+    border: 2px solid #3498db !important;
+}
+
+.cell.preview-invalid {
+    background-color: #f8d7da !important;
+    border: 2px solid #e74c3c !important;
+    cursor: not-allowed;
+}
+
+.ships-panel {
+    margin-bottom: 20px;
+    padding: 20px;
+    border: 2px solid #bdc3c7;
+    border-radius: 8px;
+    background-color: #f8f9fa;
+}
+
+.ship-item {
+    padding: 12px;
+    margin: 8px 0;
+    background-color: #ecf0f1;
+    border: 2px solid #bdc3c7;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: bold;
+}
+
+.ship-item:hover {
+    background-color: #3498db;
+    color: white;
+    border-color: #2980b9;
+    transform: translateY(-2px);
+}
+
+.ship-item.used {
+    background-color: #95a5a6;
+    color: #7f8c8d;
+    cursor: not-allowed;
+    text-decoration: line-through;
+    border-color: #7f8c8d;
+}
+
+.ship-item.selected {
+    background-color: #3498db !important;
+    color: white;
+    border-color: #2980b9;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+.instructions {
+    margin-top: 20px;
+    padding: 15px;
+    background-color: #fff3cd;
+    border: 1px solid #ffeaa7;
+    border-radius: 5px;
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.instructions p {
+    margin: 8px 0;
+    color: #856404;
+}
+
+button {
+    padding: 14px 24px;
+    margin: 8px 0;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: bold;
+    transition: all 0.3s ease;
+    width: 100%;
+}
+
+#start-game {
+    background-color: #27ae60;
+    color: white;
+}
+
+#start-game:hover:not(:disabled) {
+    background-color: #229954;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+#start-game:disabled {
+    background-color: #95a5a6;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+#reset-ships, #random-place, #new-game {
+    background-color: #e67e22;
+    color: white;
+    width: calc(50% - 5px);
+    display: inline-block;
+    margin: 5px;
+}
+
+#reset-ships:hover, #random-place:hover, #new-game:hover {
+    background-color: #d35400;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+.battle-container {
+    display: flex;
+    gap: 60px;
+    justify-content: center;
+    align-items: flex-start;
+    flex-wrap: wrap;
+}
+
+.battle-field {
+    text-align: center;
+    padding: 20px;
+    background-color: #f8f9fa;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+#ai-battle-grid .cell {
+    cursor: pointer;
+}
+
+#ai-battle-grid .cell:hover:not(.miss):not(.hit):not(.sunk):not(.surrounding) {
+    background-color: #d5dbdb;
+    border-color: #3498db;
+}
+
+#ai-battle-grid .cell.miss,
+#ai-battle-grid .cell.hit,
+#ai-battle-grid .cell.sunk,
+#ai-battle-grid .cell.surrounding {
+    cursor: not-allowed;
+}
+
+#ai-battle-grid.disabled .cell {
+    cursor: not-allowed;
+}
+
+#ai-battle-grid.disabled .cell:hover {
+    background-color: white;
+    border-color: #bdc3c7;
+}
+
+.messages {
+    margin: 25px 0;
+    padding: 20px;
+    background-color: #ecf0f1;
+    border-radius: 8px;
+    min-height: 70px;
+    text-align: center;
+    font-weight: bold;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.info {
+    color: #3498db;
+    background-color: #d6eaf8 !important;
+    border: 1px solid #3498db;
+}
+
+.success {
+    color: #27ae60;
+    background-color: #d5f4e6 !important;
+    border: 1px solid #27ae60;
+}
+
+.warning {
+    color: #e67e22;
+    background-color: #fdebd0 !important;
+    border: 1px solid #e67e22;
+}
+
+.error {
+    color: #e74c3c;
+    background-color: #fadbd8 !important;
+    border: 1px solid #e74c3c;
+}
+
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    backdrop-filter: blur(5px);
+}
+
+.modal-content {
+    background-color: white;
+    padding: 40px;
+    border-radius: 15px;
+    text-align: center;
+    max-width: 450px;
+    width: 90%;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    animation: modalAppear 0.3s ease-out;
+}
+
+@keyframes modalAppear {
+    from {
+        opacity: 0;
+        transform: scale(0.8) translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.modal-content h2 {
+    color: #2c3e50;
+    margin-bottom: 20px;
+    font-size: 2em;
+}
+
+.modal-content p {
+    margin-bottom: 25px;
+    font-size: 1.2em;
+    line-height: 1.5;
+    color: #5d6d7e;
+}
+
+#modal-ok {
+    background-color: #3498db;
+    color: white;
+    margin-top: 10px;
+    width: 200px;
+}
+
+#modal-ok:hover {
+    background-color: #2980b9;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+.game-status {
+    text-align: center;
+    margin: 15px 0;
+    padding: 15px;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 18px;
+}
+
+.game-status.player-turn {
+    background-color: #d5f4e6;
+    color: #27ae60;
+    border: 2px solid #27ae60;
+}
+
+.game-status.ai-turn {
+    background-color: #fdebd0;
+    color: #e67e22;
+    border: 2px solid #e67e22;
+}
+
+.cell[title]:hover::after {
+    content: attr(title);
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #2c3e50;
+    color: white;
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    white-space: nowrap;
+    z-index: 100;
+    margin-bottom: 5px;
+}
+
+.cell[title]:hover::before {
+    content: '';
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 5px solid transparent;
+    border-top-color: #2c3e50;
+    margin-bottom: -5px;
+}
+
+.cell.ship-sunk {
+    background-color: #8b0000 !important; 
+    border-color: #600000 !important;
+}
+
+.cell.ship-sunk::after {
+    content: "💀";
+    color: white;
+    font-size: 16px;
+}
+
+.cell.ship {
+    background-color: #3498db;
+    border: 1px solid #2980b9;
+}
+
+#ai-battle-grid .cell.ship-sunk {
+    background-color: #8b0000 !important;
+    border-color: #600000 !important;
+}
+
+#ai-battle-grid .cell.ship-sunk::after {
+    content: "💀";
+    color: white;
+    font-size: 16px;
+}
+
+.cell.hit {
+    background-color: #e74c3c;
+    border-color: #c0392b;
+}
+
+.cell.hit::after {
+    content: "✕";
+    color: white;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.cell.sunk {
+    background-color: #2c3e50;
+    border-color: #34495e;
+}
+
+
+.cell.surrounding {
+    background-color: #f8f9fa !important;
+    border-color: #dee2e6 !important;
+    position: relative;
+}
+
+.cell.surrounding::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 6px;
+    height: 6px;
+    background-color: #adb5bd;
+    border-radius: 50%;
+    opacity: 0.5;
+}
+
+#ai-battle-grid .cell.surrounding {
+    cursor: pointer !important;
+}
+
+#ai-battle-grid .cell.surrounding:hover {
+    background-color: #e9ecef !important;
+    border-color: #3498db !important;
+}
+
+.cell.surrounding.miss {
+    background-color: #e3f2fd !important;
+    border-color: #bbdefb !important;
+}
+
+.cell.surrounding.miss::after {
+    content: "○";
+    color: #64b5f6;
+    font-size: 16px;
+    font-weight: normal;
+}
+
+.cell.surrounding.miss::before {
+    display: none;
+}
+
+#player-battle-grid .cell.ship-sunk {
+    animation: sinkAnimation 0.5s ease-in-out;
+}
+
+@keyframes sinkAnimation {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+.cell.hit {
+    animation: pulse 0.3s ease-in-out;
+}
+
+.cell.sunk {
+    animation: pulse 0.6s ease-in-out;
+}
+
+@media (max-width: 1024px) {
+    .setup-container {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .controls {
+        width: 100%;
+        max-width: 500px;
+    }
+    
+    .battle-container {
+        gap: 30px;
+    }
+}
+
+@media (max-width: 768px) {
+    .container {
+        padding: 10px;
+    }
+    
+    h1 {
+        font-size: 2em;
+        margin-bottom: 20px;
+    }
+    
+    .battle-container {
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+    }
+    
+    .battle-field {
+        padding: 15px;
+    }
+    
+    .battle-grid {
+        grid-template-columns: repeat(10, 35px);
+        grid-template-rows: repeat(10, 35px);
+    }
+    
+    .cell {
+        width: 35px;
+        height: 35px;
+    }
+    
+    .cell.miss::after {
+        font-size: 20px;
+    }
+    
+    .cell.hit::after,
+    .cell.sunk::after {
+        font-size: 16px;
+    }
+    
+    .cell.surrounding.miss::after {
+        font-size: 14px;
+    }
+    
+    #reset-ships, #random-place, #new-game {
+        width: 100%;
+        margin: 5px 0;
+    }
+}
+
+@media (max-width: 480px) {
+    .battle-grid {
+        grid-template-columns: repeat(10, 30px);
+        grid-template-rows: repeat(10, 30px);
+    }
+    
+    .cell {
+        width: 30px;
+        height: 30px;
+    }
+    
+    .cell.miss::after {
+        font-size: 18px;
+    }
+    
+    .cell.hit::after,
+    .cell.sunk::after {
+        font-size: 14px;
+    }
+    
+    .cell.surrounding.miss::after {
+        font-size: 12px;
+    }
+    
+    .modal-content {
+        padding: 25px;
+    }
+    
+    .modal-content h2 {
+        font-size: 1.5em;
+    }
+    
+    .modal-content p {
+        font-size: 1em;
+    }
+}
+
+button:focus,
+.cell:focus {
+    outline: 3px solid #3498db;
+    outline-offset: 2px;
+}
+
+@media (prefers-color-scheme: dark) {
+    body {
+        background-color: #1a1a1a;
+        color: #e0e0e0;
+    }
+    
+    .battle-grid {
+        background-color: #2d2d2d;
+        border-color: #444;
+    }
+    
+    .cell {
+        background-color: #333;
+        border-color: #555;
+    }
+    
+    .ships-panel {
+        background-color: #2d2d2d;
+        border-color: #444;
+    }
+    
+    .ship-item {
+        background-color: #333;
+        border-color: #555;
+        color: #e0e0e0;
+    }
+    
+    .messages {
+        background-color: #2d2d2d;
+    }
+    
+    .battle-field {
+        background-color: #2d2d2d;
+    }
+    
+    .cell.surrounding {
+        background-color: #3a3a3a !important;
+        border-color: #555 !important;
+    }
+}
+
+@media print {
+    .controls,
+    .messages,
+    #new-game {
+        display: none !important;
+    }
+    
+    .battle-container {
+        break-inside: avoid;
+    }
+}
